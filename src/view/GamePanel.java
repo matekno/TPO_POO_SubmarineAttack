@@ -47,8 +47,11 @@ public class GamePanel extends JPanel implements IJuegoListener {
 		addKeyListener(new KeyAdapter() {
 			@Override
 			public void keyPressed(KeyEvent e) {
-				controller.teclaPresionada(e.getKeyCode());
-			}
+				if (e.getKeyCode() == KeyEvent.VK_P) { // Si es la tecla "P" de pausa...
+					pausarOReanudar();
+				} else {
+					controller.teclaPresionada(e.getKeyCode());
+				}			}
 
 			@Override
 			public void keyReleased(KeyEvent e) {
@@ -194,5 +197,13 @@ public class GamePanel extends JPanel implements IJuegoListener {
 	@Override
 	public void juegoTerminado(int puntos) {
 		timer.stop();
+	}
+	
+	private void pausarOReanudar() {
+		if (timer.isRunning()) {
+			timer.stop();
+		} else {
+			timer.start();
+		}
 	}
 }
