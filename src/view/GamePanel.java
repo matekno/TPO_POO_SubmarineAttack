@@ -26,7 +26,6 @@ public class GamePanel extends JPanel implements IJuegoListener {
 	private LabelConFading lblSubmarino;
 	private JuegoController controller;
 	private Timer timer;
-	private long ultimoTick;
 
 	private JLabel lblBarco1;
 	private JLabel lblBarco2;
@@ -97,18 +96,22 @@ public class GamePanel extends JPanel implements IJuegoListener {
 	public void iniciar(JuegoController controller) {
 		this.controller = controller;
 		lblBarcos = new JLabel[] { lblBarco1, lblBarco2, lblBarco3 };
-		ultimoTick = System.nanoTime();
+
+		// FUNCIONAMIENTO DEL TIMER Y LOS TICKS:
+		// El timer dispara un tick cada 16 ms, que significa 60 ticks por segundo
+		// Cada 16ms, se dispara la fuincion actualizar(), que llama al
+		// controller.avanzar(), que a su vez llama a juego.avanzar(), quien avanza el
+		// tick para el submarino, los barcos, las cargas y cualquier otro ElementoJuego
+		// que vayamos a poner, llamando a su propio metodo .avanzar(), y recien ahi
+		// reposiciona los labels.
+		// Esto significa que, para poner pausa al juego, basta con llamar a timer.stop() y queda todo congelado.
 		timer = new Timer(16, e -> actualizar());
 		timer.start();
 		requestFocusInWindow();
 	}
 
 	private void actualizar() {
-		long ahora = System.nanoTime();
-		double segundos = (ahora - ultimoTick) / 1_000_000_000.0;
-		ultimoTick = ahora;
-
-		controller.avanzar(segundos);
+		controller.avanzar();
 		posicionarElemento(lblSubmarino, controller.getSubmarino());
 		actualizarBarcos(controller.getBarcos());
 		actualizarCargas(controller.getCargas());
@@ -159,7 +162,7 @@ public class GamePanel extends JPanel implements IJuegoListener {
 			}
 		}
 	}
-	
+
 	@Override
 	public void submarinoDaniado(int vida, int vidas) {
 		lblSubmarino.hacerFading();

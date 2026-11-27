@@ -37,22 +37,22 @@ public class Juego {
 		listeners.add(listener);
 	}
 
-	public void avanzar(double segundos) {
-		submarino.avanzar(segundos);
-		moverBarcos(segundos);
-		moverCargas(segundos);
+	public void avanzar() {
+		submarino.avanzar();
+		moverBarcos();
+		moverCargas();
 
-		nivel.avanzar(segundos);
+		nivel.avanzar();
 		if (nivel.puedeSalirBarco(barcos.size())) {
 			barcos.add(nivel.crearBarco());
 		}
 	}
 
-	private void moverBarcos(double segundos) {
+	private void moverBarcos() {
 		Iterator<Barco> iterador = barcos.iterator();
 		while (iterador.hasNext()) {
 			Barco barco = iterador.next();
-			barco.avanzar(segundos);
+			barco.avanzar();
 			if (barco.puedeLanzarCarga()) {
 				cargas.add(barco.lanzarCarga());
 			}
@@ -62,11 +62,11 @@ public class Juego {
 		}
 	}
 
-	private void moverCargas(double segundos) { // La carga se mueve en cada tick.
+	private void moverCargas() { // La carga se mueve en cada tick.
 		Iterator<Carga> iterador = cargas.iterator(); // Ojo con el iterator.
 		while (iterador.hasNext()) {
 			Carga carga = iterador.next();
-			carga.avanzar(segundos);
+			carga.avanzar();
 
 			// Si la carga ya llego a su posicion de detonacion o el submarino se choca, 
 			if (carga.estaExplotada() == false

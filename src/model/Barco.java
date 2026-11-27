@@ -6,8 +6,8 @@ public class Barco extends ElementoJuego {
 	private static final double ANCHO = 120;
 	private static final double ALTO = 40;
 
-	private static final double MINIMO_ENTRE_CARGAS = 1; // segundos
-	private static final double MAXIMO_ENTRE_CARGAS = 3; // segundos
+	private static final double MINIMO_ENTRE_CARGAS = 60; // ticks
+	private static final double MAXIMO_ENTRE_CARGAS = 180; // ticks
 
 	private final double anchoMundo;
 	private final double velocidad;
@@ -16,7 +16,7 @@ public class Barco extends ElementoJuego {
 
 	private final double velocidadCaida;
 	private final Random random;
-	private double tiempoParaProximaCarga;
+	private int ticksParaProximaCarga;
 
 	// Un barco funciona de la siguiente manera:
 	// Un barco solo se mueve en el eje X, apoyado sobre la superficie del agua.
@@ -37,7 +37,7 @@ public class Barco extends ElementoJuego {
 
 		this.velocidadCaida = velocidadCaida;
 		this.random = random;
-		this.tiempoParaProximaCarga = randomEntre(MINIMO_ENTRE_CARGAS, MAXIMO_ENTRE_CARGAS);
+		this.ticksParaProximaCarga = (int) randomEntre(MINIMO_ENTRE_CARGAS, MAXIMO_ENTRE_CARGAS);
 
 		// Arranca justo afuera de la pantalla, del lado que le toco
 		if (desdeIzquierda == true) {
@@ -50,9 +50,9 @@ public class Barco extends ElementoJuego {
 	}
 
 	@Override
-	public void avanzar(double segundos) {
-		x += sentido * velocidad * segundos;
-		tiempoParaProximaCarga -= segundos;
+	public void avanzar() {
+		x += sentido * velocidad;
+		ticksParaProximaCarga--;
 		if (salioDePantalla() == true) {
 			pasadasRestantes--;
 			sentido = -sentido;
@@ -71,7 +71,7 @@ public class Barco extends ElementoJuego {
 	}
 
 	public boolean puedeLanzarCarga() {
-		return tiempoParaProximaCarga <= 0 && estaEnPantalla();
+		return ticksParaProximaCarga <= 0 && estaEnPantalla();
 	}
 
 	private boolean estaEnPantalla() {
@@ -79,12 +79,11 @@ public class Barco extends ElementoJuego {
 	}
 
 	public Carga lanzarCarga() {
-		tiempoParaProximaCarga = randomEntre(MINIMO_ENTRE_CARGAS, MAXIMO_ENTRE_CARGAS);
+		ticksParaProximaCarga = (int) randomEntre(MINIMO_ENTRE_CARGAS, MAXIMO_ENTRE_CARGAS);
 		double profundidadDetonacion = randomEntre(Carga.DETONADOR_MINIMO, Carga.DETONADOR_MAXIMO);
 		System.out.printf(
-				"Carga lanzada | x = %.1f m | detonador = %.1f m | caida = %.0f m/s | explota en %.1f s | proxima carga de este barco en %.2f s%n",
-				x, profundidadDetonacion, velocidadCaida, profundidadDetonacion / velocidadCaida,
-				tiempoParaProximaCarga);
+				"Carga lanzada | x = %.1f m | detonador = %.1f m | explota en %.0f ticks | proxima carga de este barco en %d ticks%n",
+				x, profundidadDetonacion, profundidadDetonacion / velocidadCaida, ticksParaProximaCarga);
 		return new Carga(x, velocidadCaida, profundidadDetonacion);
 	}
 

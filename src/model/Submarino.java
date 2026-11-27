@@ -8,7 +8,7 @@ public class Submarino extends ElementoJuego {
 	public static final double PROFUNDIDAD_MAXIMA = 800;
 	private static final double ANCHO = 100;
 	private static final double ALTO = 30;
-	private static final double VELOCIDAD = 200; // metros por segundo
+	private static final double VELOCIDAD = 3.2; // metros por tick
 	
 	private static final int VIDA_MAXIMA = 100;
 	private static final int VIDAS_INICIALES = 3;
@@ -58,15 +58,15 @@ public class Submarino extends ElementoJuego {
 	}
 
 	@Override
-	public void avanzar(double segundos) {
+	public void avanzar() {
 		int dx = 0;
 		int dy = 0;
 		for (Direccion direccion : direcciones) {
 			dx += direccion.getDx();
 			dy += direccion.getDy();
 		}
-		x = limitar(x + dx * VELOCIDAD * segundos, ancho / 2, anchoMundo - ancho / 2);
-		y = limitar(y + dy * VELOCIDAD * segundos, PROFUNDIDAD_MINIMA, PROFUNDIDAD_MAXIMA);
+		x = limitar(x + dx * VELOCIDAD, ancho / 2, anchoMundo - ancho / 2);
+		y = limitar(y + dy * VELOCIDAD, PROFUNDIDAD_MINIMA, PROFUNDIDAD_MAXIMA);
 	}
 
 	private double limitar(double valor, double minimo, double maximo) {

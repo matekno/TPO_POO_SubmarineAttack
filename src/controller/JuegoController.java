@@ -30,8 +30,8 @@ public class JuegoController {
 		teclas.put(KeyEvent.VK_RIGHT, Direccion.DERECHA);
 	}
 
-	public void avanzar(double segundos) {
-		juego.avanzar(segundos);
+	public void avanzar() {
+		juego.avanzar();
 	}
 
 	public void teclaPresionada(int codigoTecla) {

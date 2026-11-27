@@ -17,7 +17,7 @@ public abstract class ElementoJuego {
 		this.alto = alto;
 	}
 
-	public abstract void avanzar(double segundos); // Cada clase se mueve distinto, por eso no esta implementado.
+	public abstract void avanzar(); // Cada clase se mueve distinto, por eso no esta implementado. Este metodo se llama una vez p tick
 
 	// Dos rectangulos se tocan si la distancia entre sus centros es menor
 	// que la mitad de la suma de sus medidas, en x y en y a la vez.

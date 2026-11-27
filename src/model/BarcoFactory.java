@@ -3,9 +3,9 @@ package model;
 import java.util.Random;
 
 public class BarcoFactory {
-	private static final double VELOCIDAD_BARCOS = 150; // metros por segundo
+	private static final double VELOCIDAD_BARCOS = 2.5; // metros por tick
 	private static final int MAXIMO_PASADAS = 3;
-	private static final double VELOCIDAD_CAIDA = 100; // metros por segundo
+	private static final double VELOCIDAD_CAIDA = 1.5; // metros por tick
 
 	private final Random random;
 	private final double anchoMundo;
