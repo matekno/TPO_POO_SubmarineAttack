@@ -16,12 +16,15 @@ import controller.JuegoController;
 import dto.CargaDTO;
 import dto.ElementoDTO;
 import event.IJuegoListener;
+import javax.swing.SwingConstants;
+import java.awt.Font;
 
 public class GamePanel extends JPanel implements IJuegoListener {
 
 	private static final long serialVersionUID = 1L;
 	private static final double ESCALA = 0.8; // píxeles por metro
 	private static final int SUPERFICIE = 40; // píxeles de cielo arriba del agua
+	private static final int DURACION_CARTEL = 2000; // milisegundos que se ve el cartel de nivel
 
 	private LabelConFading lblSubmarino;
 	private JuegoController controller;
@@ -35,6 +38,7 @@ public class GamePanel extends JPanel implements IJuegoListener {
 	private final ImageIcon imagenCarga = new ImageIcon(GamePanel.class.getResource("/img/carga.png"));
 	private final ImageIcon imagenExplosion = new ImageIcon(GamePanel.class.getResource("/img/explosion.png"));
 	private final List<JLabel> lblCargas = new ArrayList<>();
+	private JLabel lblCartelNivel;
 
 	/**
 	 * Create the panel.
@@ -57,6 +61,14 @@ public class GamePanel extends JPanel implements IJuegoListener {
 
 		setBackground(new Color(0, 51, 102));
 		setLayout(null);
+		
+		lblCartelNivel = new JLabel("Nivel: 1");
+		lblCartelNivel.setVisible(false);
+		lblCartelNivel.setForeground(Color.WHITE);
+		lblCartelNivel.setFont(new Font("Lucida Grande", Font.PLAIN, 48));
+		lblCartelNivel.setBounds(0, 320, 800, 80);
+		add(lblCartelNivel);
+		lblCartelNivel.setHorizontalAlignment(SwingConstants.CENTER);
 
 		lblSubmarino = new LabelConFading();
 		lblSubmarino.setIcon(new ImageIcon(GamePanel.class.getResource("/img/submarino.png")));
@@ -166,5 +178,21 @@ public class GamePanel extends JPanel implements IJuegoListener {
 	@Override
 	public void submarinoDaniado(int vida, int vidas) {
 		lblSubmarino.hacerFading();
+	}
+	
+	@Override
+	public void empezoNivel(int numero) {
+		lblCartelNivel.setText("Nivel " + numero);
+		lblCartelNivel.setVisible(true);
+
+		// Timer que se ejecuta una sola vez: espera y oculta el cartel (ayuda IA)
+		Timer timerCartel = new Timer(DURACION_CARTEL, e -> lblCartelNivel.setVisible(false));
+		timerCartel.setRepeats(false);
+		timerCartel.start();
+	}
+
+	@Override
+	public void juegoTerminado(int puntos) {
+		timer.stop();
 	}
 }

@@ -15,12 +15,11 @@ public class BarcoFactory {
 		this.anchoMundo = anchoMundo;
 	}
 
-	public Barco crearBarco() {
-		boolean desdeIzquierda = random.nextBoolean();
-		int pasadas = 1 + random.nextInt(MAXIMO_PASADAS);
-		// System.out.println("Sale un barco nuevo. Quedan por salir: " +
-		// barcosPorSalir);
-		return new Barco(anchoMundo, desdeIzquierda, VELOCIDAD_BARCOS, pasadas, VELOCIDAD_CAIDA, random);
-	}
-
+	// El multiplicador lo define el nivel: 1 en el primero, 1.2 en el segundo, 1.44 en el tercero...
+		public Barco crearBarco(double multiplicadorVelocidad) {
+			boolean desdeIzquierda = random.nextBoolean();
+			int pasadas = 1 + random.nextInt(MAXIMO_PASADAS);
+			return new Barco(anchoMundo, desdeIzquierda, VELOCIDAD_BARCOS * multiplicadorVelocidad, pasadas,
+					VELOCIDAD_CAIDA * multiplicadorVelocidad, random);
+		}
 }

@@ -1,14 +1,16 @@
 package view;
 
 import java.awt.BorderLayout;
+
 import java.awt.EventQueue;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import controller.JuegoController;
+import event.IJuegoListener;
 
-public class MainWindow extends JFrame {
+public class MainWindow extends JFrame implements IJuegoListener {
 
 	private static final long serialVersionUID = 1L;
 	private JPanel contentPane;
@@ -49,7 +51,7 @@ public class MainWindow extends JFrame {
 
 		gamePanel = new GamePanel();
 		contentPane.add(gamePanel, BorderLayout.CENTER);
-		
+
 		hudPanel = new HUDPanel();
 		contentPane.add(hudPanel, BorderLayout.NORTH);
 
@@ -58,8 +60,28 @@ public class MainWindow extends JFrame {
 	public void iniciarJuego(JuegoController controller) {
 		controller.agregarJuegoListener(hudPanel);
 		controller.agregarJuegoListener(gamePanel);
+		controller.agregarJuegoListener(this);
 		gamePanel.iniciar(controller);
+	}
 
+	@Override
+	public void juegoTerminado(int puntos) {
+		GameOverPanel gameOverPanel = new GameOverPanel();
+		gameOverPanel.mostrarPuntos(puntos);
+		gameOverPanel.getBtnReiniciar().addActionListener(e -> reiniciarJuego());
+		setContentPane(gameOverPanel);
+		revalidate();
+		repaint();
+	}
+
+	// Reiniciar es abrir una ventana nueva, igual que al arrancar, y cerrar esta. Por eso se copia y pega el codigo que usa el constructor (generado por el Designer)
+	private void reiniciarJuego() {
+		MainWindow frame = new MainWindow();
+		frame.pack();
+		frame.setLocationRelativeTo(null);
+		frame.setVisible(true);
+		frame.iniciarJuego(new JuegoController());
+		dispose();
 	}
 
 }

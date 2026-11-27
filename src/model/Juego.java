@@ -12,15 +12,17 @@ import event.IJuegoListener;
 public class Juego {
 	public static final double ANCHO_MUNDO = 1000;
 	private static final int PUNTOS_POR_VIDA_EXTRA = 500;
+	private static final int PUNTOS_POR_NIVEL = 200;
 
 	private final Submarino submarino;
-	private final Nivel nivel;
+	private Nivel nivel;
 	private final List<Barco> barcos;
 	private final List<Carga> cargas;
 
 	private final List<IJuegoListener> listeners;
 	private int puntos;
 	private int proximaVidaExtra;
+	private boolean terminado;
 
 	public Juego() {
 		submarino = new Submarino(ANCHO_MUNDO);
@@ -31,6 +33,7 @@ public class Juego {
 		listeners = new ArrayList<>();
 		puntos = 0;
 		proximaVidaExtra = PUNTOS_POR_VIDA_EXTRA;
+		terminado = false;
 	}
 
 	public void agregarListener(IJuegoListener listener) {
@@ -38,14 +41,38 @@ public class Juego {
 	}
 
 	public void avanzar() {
+		if (terminado) { // Si el nivel termino, no seguir
+			return;
+		}
 		submarino.avanzar();
 		moverBarcos();
 		moverCargas();
 
-		nivel.avanzar();
+		nivel.avanzar(); 
 		if (nivel.puedeSalirBarco(barcos.size())) {
 			barcos.add(nivel.crearBarco());
 		}
+		if (submarino.getVidas() <= 0) {
+			terminado = true;
+			for (IJuegoListener listener : listeners) {
+				listener.juegoTerminado(puntos);
+			}
+		} else if (terminoElNivel()) {
+			pasarDeNivel();
+		}
+	}
+	
+	private boolean terminoElNivel() {
+		// Un nivel esta terminado cuando no quedan ni cargas ni barcos en el agua, ni tampcoo quedan por salir nuevos barcos.
+		return nivel.salieronTodosLosBarcos() && barcos.isEmpty() && cargas.isEmpty();
+	}
+
+	private void pasarDeNivel() {
+		nivel = nivel.crearSiguiente();
+		for (IJuegoListener listener : listeners) {
+			listener.empezoNivel(nivel.getNumero());
+		}
+		sumarPuntos(PUNTOS_POR_NIVEL);
 	}
 
 	private void moverBarcos() {
@@ -68,7 +95,7 @@ public class Juego {
 			Carga carga = iterador.next();
 			carga.avanzar();
 
-			// Si la carga ya llego a su posicion de detonacion o el submarino se choca, 
+			// Si la carga ya llego a su posicion de detonacion o el submarino se choca,
 			if (carga.estaExplotada() == false
 					&& (carga.llegoAlDetonador() == true || carga.seSuperponeCon(submarino) == true)) {
 				if (carga.llegoAlDetonador()) {
@@ -86,7 +113,7 @@ public class Juego {
 			}
 		}
 	}
-	
+
 	private void procesarExplosion(Carga carga) {
 		RangoImpacto rango = submarino.recibirExplosion(carga.getX(), carga.getY());
 		if (rango.haceDano()) {
@@ -103,8 +130,9 @@ public class Juego {
 		for (IJuegoListener listener : listeners) {
 			listener.puntosCambiaron(puntos);
 		}
-		
-		// while y no if porque si de una vez se cruzan dos umbrales, se dan las dos vidas.
+
+		// while y no if porque si de una vez se cruzan dos umbrales, se dan las dos
+		// vidas.
 		while (puntos >= proximaVidaExtra) {
 			submarino.ganarVida();
 			proximaVidaExtra += PUNTOS_POR_VIDA_EXTRA;
@@ -113,7 +141,7 @@ public class Juego {
 			}
 		}
 	}
-	
+
 	public Submarino getSubmarino() {
 		return submarino;
 	}
@@ -124,5 +152,13 @@ public class Juego {
 
 	public List<Carga> getCargas() {
 		return Collections.unmodifiableList(cargas);
+	}
+	
+	public int getPuntos() {
+		return puntos;
+	}
+
+	public int getNumeroNivel() {
+		return nivel.getNumero();
 	}
 }
