@@ -5,17 +5,20 @@ import java.awt.BorderLayout;
 import java.awt.EventQueue;
 
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import controller.JuegoController;
+import controller.SesionController;
+
 import event.IJuegoListener;
 
 public class MainWindow extends JFrame implements IJuegoListener {
 
 	private static final long serialVersionUID = 1L;
 	private JPanel contentPane;
-	private GamePanel gamePanel;
-	private HUDPanel hudPanel;
+	private SesionController sesion;
+	private MenuPanel menuPanel;
 
 	/**
 	 * Launch the application.
@@ -28,7 +31,6 @@ public class MainWindow extends JFrame implements IJuegoListener {
 					frame.pack(); // Ajusta al tamano adecuado. Esto cuando lo haga responsive vuela.
 					frame.setLocationRelativeTo(null);
 					frame.setVisible(true);
-					frame.iniciarJuego(new JuegoController());
 				} catch (Exception e) {
 					e.printStackTrace();
 				}
@@ -49,39 +51,63 @@ public class MainWindow extends JFrame implements IJuegoListener {
 		setContentPane(contentPane);
 		contentPane.setLayout(new BorderLayout(0, 0));
 
-		gamePanel = new GamePanel();
-		contentPane.add(gamePanel, BorderLayout.CENTER);
+		menuPanel = new MenuPanel();
+		contentPane.add(menuPanel, BorderLayout.NORTH);
 
-		hudPanel = new HUDPanel();
-		contentPane.add(hudPanel, BorderLayout.NORTH);
+		sesion = new SesionController();
+		conectarMenu();
 
 	}
 
-	public void iniciarJuego(JuegoController controller) {
-		controller.agregarJuegoListener(hudPanel);
-		controller.agregarJuegoListener(gamePanel);
-		controller.agregarJuegoListener(this);
-		gamePanel.iniciar(controller);
+	private void conectarMenu() {
+		menuPanel.getBtnIngresar().addActionListener(e -> iniciarSesion());
+		menuPanel.getBtnNivel1().addActionListener(e -> empezarPartida(1));
+		menuPanel.getBtnNivel2().addActionListener(e -> empezarPartida(2));
+		menuPanel.getBtnNivel3().addActionListener(e -> empezarPartida(3));
+	}
+
+	private void iniciarSesion() {
+		String nombre = menuPanel.getNombre();
+		if (nombre.isEmpty()) {
+			JOptionPane.showMessageDialog(this, "Ingresá tu nombre para jugar");
+			return;
+		}
+		sesion.iniciarSesion(nombre);
+		actualizarMenu();
+	}
+
+	// Muestra el record y habilita los niveles segun lo que tiene guardado el
+	// jugador
+	private void actualizarMenu() {
+		menuPanel.mostrarJugador(sesion.getNombre(), sesion.getRecord(), sesion.getNivelMaximo());
+	}
+
+	private void empezarPartida(int nivel) {
+		JuegoController partida = sesion.crearPartida(nivel);
+		partida.agregarJuegoListener(this);
+		PartidaPanel partidaPanel = new PartidaPanel();
+		mostrarPantalla(partidaPanel);
+		partidaPanel.iniciar(partida);
 	}
 
 	@Override
 	public void juegoTerminado(int puntos) {
 		GameOverPanel gameOverPanel = new GameOverPanel();
 		gameOverPanel.mostrarPuntos(puntos);
-		gameOverPanel.getBtnReiniciar().addActionListener(e -> reiniciarJuego());
-		setContentPane(gameOverPanel);
-		revalidate();
-		repaint();
+		gameOverPanel.getbtnVolverAlMenu().addActionListener(e -> volverAlMenu());
+		mostrarPantalla(gameOverPanel);
 	}
 
-	// Reiniciar es abrir una ventana nueva, igual que al arrancar, y cerrar esta. Por eso se copia y pega el codigo que usa el constructor (generado por el Designer)
-	private void reiniciarJuego() {
-		MainWindow frame = new MainWindow();
-		frame.pack();
-		frame.setLocationRelativeTo(null);
-		frame.setVisible(true);
-		frame.iniciarJuego(new JuegoController());
-		dispose();
+	// Para cuando vuelve, el guardado automatico ya actualizo el record y los niveles
+	private void volverAlMenu() {
+		actualizarMenu();
+		mostrarPantalla(menuPanel);
 	}
 
+	private void mostrarPantalla(JPanel pantalla) {
+		contentPane.removeAll();
+		contentPane.add(pantalla, BorderLayout.CENTER);
+		contentPane.revalidate();
+		contentPane.repaint();
+	}
 }

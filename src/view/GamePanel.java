@@ -51,7 +51,8 @@ public class GamePanel extends JPanel implements IJuegoListener {
 					pausarOReanudar();
 				} else {
 					controller.teclaPresionada(e.getKeyCode());
-				}			}
+				}
+			}
 
 			@Override
 			public void keyReleased(KeyEvent e) {
@@ -64,7 +65,7 @@ public class GamePanel extends JPanel implements IJuegoListener {
 
 		setBackground(new Color(0, 51, 102));
 		setLayout(null);
-		
+
 		lblCartelNivel = new JLabel("Nivel: 1");
 		lblCartelNivel.setVisible(false);
 		lblCartelNivel.setForeground(Color.WHITE);
@@ -119,7 +120,8 @@ public class GamePanel extends JPanel implements IJuegoListener {
 		// tick para el submarino, los barcos, las cargas y cualquier otro ElementoJuego
 		// que vayamos a poner, llamando a su propio metodo .avanzar(), y recien ahi
 		// reposiciona los labels.
-		// Esto significa que, para poner pausa al juego, basta con llamar a timer.stop() y queda todo congelado.
+		// Esto significa que, para poner pausa al juego, basta con llamar a
+		// timer.stop() y queda todo congelado.
 		timer = new Timer(16, e -> actualizar());
 		timer.start();
 		requestFocusInWindow();
@@ -182,7 +184,7 @@ public class GamePanel extends JPanel implements IJuegoListener {
 	public void submarinoDaniado(int vida, int vidas) {
 		lblSubmarino.hacerFading();
 	}
-	
+
 	@Override
 	public void empezoNivel(int numero) {
 		lblCartelNivel.setText("Nivel " + numero);
@@ -198,7 +200,7 @@ public class GamePanel extends JPanel implements IJuegoListener {
 	public void juegoTerminado(int puntos) {
 		timer.stop();
 	}
-	
+
 	private void pausarOReanudar() {
 		if (timer.isRunning()) {
 			timer.stop();

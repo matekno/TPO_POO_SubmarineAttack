@@ -24,9 +24,13 @@ public class Juego {
 	private int proximaVidaExtra;
 	private boolean terminado;
 
-	public Juego() {
+	public Juego(int nivelInicial) {
 		submarino = new Submarino(ANCHO_MUNDO);
 		nivel = new Nivel(new BarcoFactory(new Random(), ANCHO_MUNDO));
+		for (int i = 1; i < nivelInicial; i++) {
+			nivel = nivel.crearSiguiente(); // asi el nivel elegido arranca con su velocidad grosa, y no hay que hacer
+											// otro constructor, ni arriesgar desvincularse de las constantes de nivel
+		}
 		barcos = new ArrayList<>();
 		cargas = new ArrayList<>();
 
@@ -48,7 +52,7 @@ public class Juego {
 		moverBarcos();
 		moverCargas();
 
-		nivel.avanzar(); 
+		nivel.avanzar();
 		if (nivel.puedeSalirBarco(barcos.size())) {
 			barcos.add(nivel.crearBarco());
 		}
@@ -61,18 +65,23 @@ public class Juego {
 			pasarDeNivel();
 		}
 	}
-	
+
 	private boolean terminoElNivel() {
-		// Un nivel esta terminado cuando no quedan ni cargas ni barcos en el agua, ni tampcoo quedan por salir nuevos barcos.
+		// Un nivel esta terminado cuando no quedan ni cargas ni barcos en el agua, ni
+		// tampcoo quedan por salir nuevos barcos.
 		return nivel.salieronTodosLosBarcos() && barcos.isEmpty() && cargas.isEmpty();
 	}
 
 	private void pasarDeNivel() {
 		nivel = nivel.crearSiguiente();
+		sumarPuntos(PUNTOS_POR_NIVEL);
+		dispararEventoEmpezoNivel();
+	}
+
+	private void dispararEventoEmpezoNivel() {
 		for (IJuegoListener listener : listeners) {
 			listener.empezoNivel(nivel.getNumero());
 		}
-		sumarPuntos(PUNTOS_POR_NIVEL);
 	}
 
 	private void moverBarcos() {
@@ -153,7 +162,7 @@ public class Juego {
 	public List<Carga> getCargas() {
 		return Collections.unmodifiableList(cargas);
 	}
-	
+
 	public int getPuntos() {
 		return puntos;
 	}

@@ -21,8 +21,8 @@ public class JuegoController {
 	private final Juego juego;
 	private final Map<Integer, Direccion> teclas;
 
-	public JuegoController() {
-		juego = new Juego();
+	public JuegoController(int nivelInicial) {
+		juego = new Juego(nivelInicial);
 		teclas = new HashMap<>();
 		teclas.put(KeyEvent.VK_UP, Direccion.ARRIBA);
 		teclas.put(KeyEvent.VK_DOWN, Direccion.ABAJO);

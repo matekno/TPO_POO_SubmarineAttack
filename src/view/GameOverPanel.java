@@ -12,7 +12,7 @@ public class GameOverPanel extends JPanel {
 
 	private static final long serialVersionUID = 1L;
 	private JLabel lblPuntos;
-	private JButton btnReiniciar;
+	private JButton btnVolverAlMenu;
 
 	/**
 	 * Create the panel.
@@ -37,13 +37,13 @@ public class GameOverPanel extends JPanel {
 		lblPuntos.setBounds(0, 320, 800, 40);
 		add(lblPuntos);
 		
-		btnReiniciar = new JButton("REINICIAR");
-		btnReiniciar.setBounds(325, 370, 150, 40);
-		add(btnReiniciar);
+		btnVolverAlMenu = new JButton("VOLVER A MENU");
+		btnVolverAlMenu.setBounds(325, 370, 150, 40);
+		add(btnVolverAlMenu);
 
 	}
-	public JButton getBtnReiniciar() {
-		return btnReiniciar;
+	public JButton getbtnVolverAlMenu() {
+		return btnVolverAlMenu;
 	}
 	
 	public void mostrarPuntos(int puntos) {
